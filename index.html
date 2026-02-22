@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Arlette 💖</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'VT323', monospace;
+    background:url("kby.jpg");
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.overlay{
+    background: url("kirby.jpg") no-repeat center;
+    background-size: cover;
+    padding:180px 35px;
+    border-radius:35px;
+    width:95%;
+    max-width:600px;
+    text-align:center;
+    box-shadow:0 15px 50px rgba(255,105,199,0.3);
+    position:relative;
+    overflow:hidden;
+}
+
+h1{
+    color:#ff4fa3;
+    font-size:42px;
+}
+
+#text{
+    margin-top:20px;
+    font-size:26px;
+    color:#333;
+    min-height:90px;
+    border-right:2px solid #ff4fa3;
+    line-height:1.4;
+}
+
+#startMsg{
+    font-size:32px;
+}
+
+button{
+    padding:12px 25px;
+    margin:10px;
+    border:none;
+    border-radius:25px;
+    background:#ff4fa3;
+    color:white;
+    font-size:22px;
+    font-family:'VT323', monospace;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition: all 0.3s ease;
+    box-shadow:
+        0 0 5px #ff4fa3,
+        0 0 10px #ff4fa3,
+        0 0 20px #ff4fa3,
+        0 0 40px #ff1493;
+}
+
+button:hover{
+    transform:scale(1.1);
+    box-shadow:
+        0 0 10px #ff4fa3,
+        0 0 20px #ff4fa3,
+        0 0 40px #ff1493,
+        0 0 60px #ff1493;
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+img{
+    width:100%;
+    height:auto;
+    margin-top:25px;
+    border-radius:20px;
+    display:none;
+    transition: opacity 1s ease;
+    opacity:0;
+}
+
+img.show{
+    opacity:1;
+}
+
+#match{
+    width:35%;
+    margin:20px auto 0 auto;
+}
+
+#pravez{
+    width:40%;
+    margin:30px auto 0 auto;
+}
+
+.heart{
+    position:absolute;
+    color:#ff4fa3;
+    animation: floatUp 6s linear infinite;
+    font-size:20px;
+    opacity:0.7;
+}
+
+@keyframes floatUp{
+    from{transform:translateY(100vh); opacity:0;}
+    to{transform:translateY(-10vh); opacity:1;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="startScreen">
+    <h1 id="startTitle"></h1>
+    <p id="startMsg"></p>
+    <button onclick="playMusic()" id="musicBtn" style="display:none;"></button>
+    <br>
+    <button id="startBtn" onclick="start()" style="display:none;"></button>
+</div>
+
+<div class="overlay" id="main" style="display:none;">
+    <h1>Nuestra Historia 💕</h1>
+    <button onclick="nextText()" id="nextBtn"></button>
+    <div id="text"></div>
+
+    <img id="match" class="fade-in" src="match.JPEG">
+    <img id="fornite" class="fade-in" src="fort.png">
+    <img id="minecraft" class="fade-in" src="maincra.png">
+    <img id="pravez" class="fade-in" src="pravez.jpg">
+</div>
+
+<audio id="music" src="musica.mp3" loop></audio>
+
+<script>
+const texts = [
+"El 12 de febrero hice match contigo y no sabía que algo tan bonito estaba por empezar 💫",
+"Desde ese día me empezó a gustar hablar contigo y esperar tus mensajes sin darme cuenta ✨",
+"Jugamos Fortnite y ese momento fue único para mí porque no era solo el juego, era reír contigo 🎮💚",
+"Minecraft también fue muy especial porque no era solo jugar, era compartir tiempo contigo y sentirme cómodo 💚",
+"El 20 de febrero te vi por primera vez y fue más bonito de lo que imaginé, me puse nervioso pero feliz 🌸",
+"Cuando me hiciste mi postre favorito sentí algo bien bonito porque fue un detalle que no voy a olvidar, me encantó y te quedo sp rico 🍋💚",
+"Gracias por elegirme para compartir tu tiempo conmigo y por ser tan linda conmigo 💖",
+"La verdad me gusta mucho lo que estamos construyendo poco a poco y me haces muy feliz ✨",
+"Te quiero mucho chiquilla y me encanta que estés en mi vida 💞",
+"te kirbyquiero mucho<3 "
+];
+
+let index = 0;
+let typingTimeout;
+let isTyping = false;
+
+const music = document.getElementById("music");
+const musicBtn = document.getElementById("musicBtn");
+const startBtn = document.getElementById("startBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+function typeWriter(text, elementId, speed = 35, callback=null){
+    const element = document.getElementById(elementId);
+    clearTimeout(typingTimeout);
+    element.innerHTML = "";
+    isTyping = true;
+    let i = 0;
+    function typing(){
+        if(i < text.length){
+            element.innerHTML += text.charAt(i);
+            i++;
+            typingTimeout = setTimeout(typing, speed);
+        } else {
+            isTyping = false;
+            if(callback) callback();
+        }
+    }
+    typing();
+}
+
+function typeWriterButton(buttonElement, text, speed = 50, callback=null){
+    buttonElement.style.opacity = 0;
+    buttonElement.style.display = "inline-block";
+    let i = 0;
+    const interval = setInterval(() => {
+        if(i <= text.length){
+            buttonElement.innerHTML = text.substring(0,i);
+            i++;
+        } else {
+            clearInterval(interval);
+            buttonElement.style.opacity = 1;
+            if(callback) callback();
+        }
+    }, speed);
+}
+
+function fadeInAudio(audio){
+    audio.volume = 0;
+    audio.play();
+    let fade = setInterval(() => {
+        if(audio.volume < 0.9){
+            audio.volume += 0.05;
+        } else {
+            clearInterval(fade);
+        }
+    },200);
+}
+
+function playMusic(){
+    if(music.paused){
+        fadeInAudio(music);
+        musicBtn.style.display="none";
+        typeWriterButton(startBtn, "Continuar ✨");
+    } else {
+        music.pause();
+        musicBtn.innerHTML = "🎵 Reanudar Música";
+    }
+}
+
+function start(){
+    document.getElementById("startScreen").style.display="none";
+    document.getElementById("main").style.display="block";
+    typeWriterButton(nextBtn, "Continuar 💗");
+}
+
+function nextText(){
+    if(isTyping) return;
+    if(index < texts.length){
+        typeWriter(texts[index], "text", 35);
+        index++;
+        const images = ["match","fornite","minecraft","pravez"];
+        images.forEach(id => {
+            const img = document.getElementById(id);
+            img.classList.remove("show");
+            img.style.display="none";
+        });
+        if(index === 1){
+            const matchImg = document.getElementById("match");
+            matchImg.style.display="block";
+            setTimeout(()=> matchImg.classList.add("show"), 500);
+        }
+        if(index === 3){
+            const fortImg = document.getElementById("fornite");
+            fortImg.style.display="block";
+            setTimeout(()=> fortImg.classList.add("show"), 500);
+        }
+        if(index === 4){
+            const mcImg = document.getElementById("minecraft");
+            mcImg.style.display="block";
+            setTimeout(()=> mcImg.classList.add("show"), 500);
+        }
+        if(index === 5){
+            const pravezImg = document.getElementById("pravez");
+            pravezImg.style.display="block";
+            setTimeout(()=> pravezImg.classList.add("show"), 500);
+        }
+    } else {
+        const images = ["match","fornite","minecraft","pravez"];
+        images.forEach(id => {
+            const img = document.getElementById(id);
+            img.classList.remove("show");
+            img.style.display="none";
+        });
+    }
+}
+
+function createHeart(){
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "💚💚";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => {
+        heart.remove();
+    },6000);
+}
+
+setInterval(createHeart, 800);
+
+window.onload = () => {
+    typeWriter("Holi Arlette 💖", "startTitle", 50, () => {
+        typeWriter("Dale click a la musiquita primero y después a continuar 🎵", "startMsg", 40, () => {
+            typeWriterButton(musicBtn, "🎵 Click", 50);
+        });
+    });
+}
+</script>
+
+</body>
+</html>
